@@ -1,11 +1,24 @@
-from fastapi import FastAPI
-from pydantic import BaseModel
+
+from pathlib import Path
+
 import joblib
+from fastapi import FastAPI, Request
+from fastapi.templating import Jinja2Templates
+from pydantic import BaseModel
+from fastapi.responses import HTMLResponse
 
 app = FastAPI(title="Diabetes Prediction API")
 
-# Load trained model
-model = joblib.load("models/diabetes_model.pkl")
+# Resolve paths relative to the project root
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+MODEL_PATH = PROJECT_ROOT / "models" / "diabetes_model.pkl"
+TEMPLATES_PATH = PROJECT_ROOT / "templates"
+
+# Load the trained model
+model = joblib.load(MODEL_PATH)
+
+# Configure HTML templates
+templates = Jinja2Templates(directory=str(TEMPLATES_PATH))
 
 
 class DiabetesData(BaseModel):
@@ -19,9 +32,18 @@ class DiabetesData(BaseModel):
     Age: int
 
 
-@app.get("/")
-def home():
-    return {"message": "Diabetes Prediction API is running"}
+@app.get("/", response_class=HTMLResponse)
+def home(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={}
+    )
+
+
+@app.get("/health")
+def health():
+    return {"status": "healthy"}
 
 
 @app.post("/predict")

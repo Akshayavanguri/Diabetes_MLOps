@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diabetes Prediction System</title>
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #123b63;
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+        }
+
+        header h1 { margin: 0 0 8px; }
+        header p { margin: 0; color: #dbeafe; }
+
+        main {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 18px;
+        }
+
+        .card {
+            background: white;
+            padding: 28px;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px #0f172a12;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: 2px solid #93c5fd;
+            border-color: #2563eb;
+        }
+
+        button {
+            margin-top: 24px;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #1672c4;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover { background: #125a9b; }
+
+        .note {
+            margin-top: 18px;
+            font-size: 13px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 600px) {
+            .grid { grid-template-columns: 1fr; }
+            .card { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Diabetes Prediction System</h1>
+    <p>Machine Learning · MLOps · Health Risk Assessment</p>
+</header>
+
+<main>
+    <section class="card">
+        <h2>Patient Health Details</h2>
+        <p>Enter the eight measurements used by the prediction model.</p>
+
+        <form id="predictionForm">
+            <div class="grid">
+                <div>
+                    <label for="Pregnancies">Pregnancies</label>
+                    <input type="number" id="Pregnancies" name="Pregnancies"
+                           min="0" step="1" value="1" required>
+                </div>
+
+                <div>
+                    <label for="Glucose">Glucose</label>
+                    <input type="number" id="Glucose" name="Glucose"
+                           min="0" step="any" value="120" required>
+                </div>
+
+                <div>
+                    <label for="BloodPressure">Blood Pressure</label>
+                    <input type="number" id="BloodPressure" name="BloodPressure"
+                           min="0" step="any" value="70" required>
+                </div>
+
+                <div>
+                    <label for="SkinThickness">Skin Thickness</label>
+                    <input type="number" id="SkinThickness" name="SkinThickness"
+                           min="0" step="any" value="20" required>
+                </div>
+
+                <div>
+                    <label for="Insulin">Insulin</label>
+                    <input type="number" id="Insulin" name="Insulin"
+                           min="0" step="any" value="79" required>
+                </div>
+
+                <div>
+                    <label for="BMI">BMI</label>
+                    <input type="number" id="BMI" name="BMI"
+                           min="0" step="any" value="25.0" required>
+                </div>
+
+                <div>
+                    <label for="DiabetesPedigreeFunction">
+                        Diabetes Pedigree Function
+                    </label>
+                    <input type="number" id="DiabetesPedigreeFunction"
+                           name="DiabetesPedigreeFunction"
+                           min="0" step="any" value="0.5" required>
+                </div>
+
+                <div>
+                    <label for="Age">Age</label>
+                    <input type="number" id="Age" name="Age"
+                           min="1" step="1" value="30" required>
+                </div>
+            </div>
+
+            <button type="submit">Predict Diabetes Risk</button>
+        </form>
+
+        <div id="result" role="status" aria-live="polite"></div>
+
+        <p class="note">
+            Educational project only. Predictions are not a medical diagnosis
+            and should not replace advice from a qualified healthcare professional.
+        </p>
+    </section>
+</main>
+
+<script>
+    document.getElementById("predictionForm").addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const result = document.getElementById("result");
+        result.textContent = "Connecting to prediction API...";
+
+        const formData = new FormData(this);
+        const data = Object.fromEntries(
+            [...formData.entries()].map(([key, value]) => [key, Number(value)])
+        );
+
+        try {
+            const response = await fetch("/predict", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            });
+
+            const output = await response.json();
+
+            if (!response.ok) {
+                throw new Error(output.detail || "Prediction request failed.");
+            }
+
+            if (output.prediction === 0) {
+    result.textContent = "Prediction: Diabetes Negative (0)";
+} else if (output.prediction === 1) {
+    result.textContent = "Prediction: Diabetes Positive (1)";
+} else {
+    result.textContent = "Prediction result: " + JSON.stringify(output);
+}
+        } catch (error) {
+            result.textContent = "Prediction unavailable: " + error.message;
+        }
+    });
+</script>
+</body>
+</html>

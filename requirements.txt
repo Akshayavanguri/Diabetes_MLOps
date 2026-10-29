@@ -1,0 +1,11 @@
+
+fastapi
+uvicorn[standard]
+jinja2
+joblib
+scikit-learn
+pandas
+numpy
+xgboost
+mlflow
+evidently
