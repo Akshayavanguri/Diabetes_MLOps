@@ -1,0 +1,2 @@
+Model,Dataset,Threshold,Accuracy (%),Precision (%),Recall (%),F1 (%),ROC-AUC
+XGBoost with class weighting,diabetes_health_indicators.csv,0.66,81.0,38.37,59.92,46.78,0.8269
