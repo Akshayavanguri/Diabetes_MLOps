@@ -9,3 +9,4 @@ numpy
 xgboost
 mlflow
 evidently
+prometheus-client
